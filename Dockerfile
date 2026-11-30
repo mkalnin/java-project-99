@@ -4,7 +4,7 @@ WORKDIR /app
 
 COPY app/ ./
 
-RUN chmod +x ./gradlew && make setup
+RUN chmod +x ./gradlew && ./gradlew --no-daemon clean build bootJar
 
 FROM eclipse-temurin:21-jre
 
