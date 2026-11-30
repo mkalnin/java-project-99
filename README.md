@@ -10,7 +10,7 @@
 
 ## Демо
 
-Приложение развёрнуто на Render: https://java-project-99.onrender.com/welcome
+Приложение развёрнуто на Render: https://java-project-99-1-voql.onrender.com/welcome
 
 ## Стек
 
