@@ -4,9 +4,7 @@ WORKDIR /app
 
 COPY app/ ./
 
-RUN ls -la && chmod +x ./gradlew && sh ./gradlew --no-daemon dependencies
-
-RUN make setup
+RUN chmod +x ./gradlew && make setup
 
 FROM eclipse-temurin:21-jre
 
