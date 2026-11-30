@@ -2,15 +2,10 @@ FROM eclipse-temurin:21-jdk AS build
 
 WORKDIR /app
 
-COPY app/gradle app/gradle
-COPY app/gradlew app/gradlew
-COPY app/gradlew.bat app/gradlew.bat
-COPY app/settings.gradle.kts app/build.gradle.kts ./
-RUN chmod +x gradlew && ./gradlew --no-daemon dependencies
+COPY app/ ./
 
-COPY app/src app/src
-COPY app/config app/config
-COPY app/Makefile ./
+RUN ls -la && chmod +x ./gradlew && sh ./gradlew --no-daemon dependencies
+
 RUN make setup
 
 FROM eclipse-temurin:21-jre
