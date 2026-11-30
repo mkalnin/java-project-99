@@ -41,10 +41,24 @@ make lint-fix # автоформатирование
 
 ```bash
 docker build -t app .
-docker run -p 8080:8080 app
+docker run -p 8080:10000 app
 ```
 
 После запуска приложение доступно по адресу http://localhost:8080/welcome
+
+## Деплой на Render
+
+Приложение разворачивается как **Web Service** с Docker-окружением:
+
+1. В [Render Dashboard](https://dashboard.render.com/) → **New → Web Service** → подключите GitHub-репозиторий.
+2. Настройки сервиса:
+   - **Language**: `Docker`
+   - **Dockerfile Path**: `./Dockerfile`
+   - **Branch**: `main`
+   - **Instance Type**: `Free`
+3. Нажмите **Deploy Web Service**. Render соберёт образ по `Dockerfile` и запустит приложение.
+4. Приложение слушает порт из переменной окружения `PORT` (по умолчанию `10000`), которую Render задаёт автоматически.
+5. После деплоя страница доступна по адресу `https://<имя-сервиса>.onrender.com/welcome`.
 
 ---
 
