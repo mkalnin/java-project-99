@@ -1,0 +1,10 @@
+.git
+.gitignore
+.gitattributes
+.github
+.idea
+.gradle
+build
+out
+*.iml
+README.md
