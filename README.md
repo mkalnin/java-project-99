@@ -16,8 +16,22 @@
 
 - Java 21
 - Spring Boot
+- Spring Data JPA (Hibernate)
+- H2 (разработка), PostgreSQL (продакшен)
 - Gradle
 - Checkstyle, Spotless (google-java-format), JaCoCo
+
+## Конфигурация
+
+Настройки разделены по профилям Spring:
+
+- `application.yml` — общие настройки (JPA, `ddl-auto: update`, порт).
+- `application-dev.yml` — профиль `dev`: H2 в памяти и веб-консоль H2 по адресу `/h2-console`.
+- `application-prod.yml` — профиль `prod`: подключение к PostgreSQL через переменные окружения
+  `JDBC_DATABASE_URL`, `JDBC_DATABASE_USERNAME`, `JDBC_DATABASE_PASSWORD`.
+
+По умолчанию активен профиль `dev`. Для запуска с другим профилем задайте переменную
+`SPRING_PROFILES_ACTIVE` (например, `SPRING_PROFILES_ACTIVE=prod`).
 
 ## Установка
 
@@ -37,6 +51,23 @@ make lint    # checkstyle + spotless
 make lint-fix # автоформатирование
 ```
 
+## API
+
+При старте приложения создаётся администратор: `hexlet@example.com` / `qwerty`.
+
+Пользователи:
+
+| Метод | Путь | Описание |
+|-------|------|----------|
+| `GET` | `/api/users` | Список пользователей |
+| `GET` | `/api/users/{id}` | Пользователь по идентификатору |
+| `POST` | `/api/users` | Создание пользователя |
+| `PUT` | `/api/users/{id}` | Частичное обновление пользователя |
+| `DELETE` | `/api/users/{id}` | Удаление пользователя |
+
+Пароль хранится в базе в виде BCrypt-хеша и никогда не возвращается в ответах API.
+Невалидные данные возвращают статус `400`, отсутствующий пользователь — `404`.
+
 ## Запуск через Docker
 
 ```bash
@@ -48,17 +79,23 @@ docker run -p 8080:10000 app
 
 ## Деплой на Render
 
-Приложение разворачивается как **Web Service** с Docker-окружением:
+Приложение разворачивается как **Web Service** с Docker-окружением и базой данных **PostgreSQL**:
 
-1. В [Render Dashboard](https://dashboard.render.com/) → **New → Web Service** → подключите GitHub-репозиторий.
-2. Настройки сервиса:
+1. В [Render Dashboard](https://dashboard.render.com/) → **New → Postgres** → создайте базу данных.
+2. В [Render Dashboard](https://dashboard.render.com/) → **New → Web Service** → подключите GitHub-репозиторий.
+3. Настройки сервиса:
    - **Language**: `Docker`
    - **Dockerfile Path**: `./Dockerfile`
    - **Branch**: `main`
    - **Instance Type**: `Free`
-3. Нажмите **Deploy Web Service**. Render соберёт образ по `Dockerfile` и запустит приложение.
-4. Приложение слушает порт из переменной окружения `PORT` (по умолчанию `10000`), которую Render задаёт автоматически.
-5. После деплоя страница доступна по адресу `https://<имя-сервиса>.onrender.com/welcome`.
+4. В разделе **Environment** веб-сервиса добавьте переменные окружения из созданной базы данных:
+   - `JDBC_DATABASE_URL` — внутренний JDBC-адрес базы (Internal Database URL).
+   - `JDBC_DATABASE_USERNAME` — имя пользователя базы.
+   - `JDBC_DATABASE_PASSWORD` — пароль базы.
+   - `SPRING_PROFILES_ACTIVE` — `prod`.
+5. Нажмите **Deploy Web Service**. Render соберёт образ по `Dockerfile` и запустит приложение.
+6. Приложение слушает порт из переменной окружения `PORT` (по умолчанию `10000`), которую Render задаёт автоматически.
+7. После деплоя страница доступна по адресу `https://<имя-сервиса>.onrender.com/welcome`.
 
 ---
 
